@@ -1,0 +1,99 @@
+
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+
+# Load 20 news groups dataset
+train_data = fetch_20newsgroups(
+    subset='train',
+    remove=('headers', 'footers', 'quotes')
+)
+
+test_data = fetch_20newsgroups(
+    subset='test',
+    remove=('headers', 'footers', 'quotes')
+)
+
+# Convert text into numbers
+cv = CountVectorizer(stop_words='english')
+
+X_train = cv.fit_transform(train_data.data)
+X_test = cv.transform(test_data.data)
+
+y_train = train_data.target
+y_test = test_data.target
+
+# Create Naive Bayes model
+model = MultinomialNB()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Calculate accuracy
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Predict new news text
+news = ["The government announced new economic policies"]
+
+news_vector = cv.transform(news)
+result = model.predict(news_vector)
+
+print("News Category:", train_data.target_names[result[0]])
+
+
+
+
+
+
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# Load iris dataset
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Different SVM kernels
+kernels = ['linear', 'poly', 'rbf', 'sigmoid']
+
+for k in kernels:
+
+    # Create SVM model
+    model = SVC(kernel=k)
+
+    # Train model
+    model.fit(X_train, y_train)
+
+    # Predict
+    y_pred = model.predict(X_test)
+
+    # Accuracy
+    acc = accuracy_score(y_test, y_pred)
+
+    print(k, "Accuracy:", acc)
+
+# Create best model using RBF kernel
+model = SVC(kernel='rbf')
+model.fit(X_train, y_train)
+
+# Predict new flower
+new_flower = [[5.1, 3.5, 1.4, 0.2]]
+
+result = model.predict(new_flower)
+
+print("Flower Type:", iris.target_names[result[0]])
