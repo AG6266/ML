@@ -1,0 +1,96 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import Ridge, Lasso
+
+# Load dataset
+df = pd.read_csv("boston_houses.csv")
+
+# Select RM and Price
+X = df[['RM']]
+y = df['Price']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Ridge Regression
+ridge = Ridge(alpha=1.0)
+ridge.fit(X_train, y_train)
+
+# Lasso Regression
+lasso = Lasso(alpha=1.0)
+lasso.fit(X_train, y_train)
+
+# Predict price for 5 rooms
+ridge_price = ridge.predict(pd.DataFrame({'RM': [5]}))
+lasso_price = lasso.predict(pd.DataFrame({'RM': [5]}))
+
+print("Ridge Regression Price:", ridge_price[0])
+print("Lasso Regression Price:", lasso_price[0])
+
+# Compare results
+print("Ridge R2 Score:", ridge.score(X_test, y_test))
+print("Lasso R2 Score:", lasso.score(X_test, y_test))
+
+# Plot Ridge and Lasso lines
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X, ridge.predict(X), color='red', label='Ridge')
+plt.plot(X, lasso.predict(X), color='green', label='Lasso')
+
+plt.xlabel("Number of Rooms")
+plt.ylabel("House Price")
+plt.title("Ridge and Lasso Regression")
+plt.legend()
+plt.show()
+
+
+
+
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+df = pd.read_csv("UniversalBank.csv")
+
+# Select input and output
+X = df[['Age', 'Experience', 'Income',
+        'CCAvg', 'Mortgage']]
+y = df['Personal Loan']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Feature scaling
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+# Create Linear SVM model
+model = SVC(kernel='linear')
+
+# Train model
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Accuracy
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Test one customer
+result = model.predict(sc.transform([[
+    30, 5, 60, 2.0, 0
+]]))
+
+print("Personal Loan Prediction:", result[0])
+
+
