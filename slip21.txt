@@ -1,0 +1,104 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+# Create dataset
+data = {
+    'Area': [1000, 1500, 1800, 2000, 2500, 3000, 1200, 2200],
+    'Bedrooms': [2, 3, 3, 4, 4, 5, 2, 3],
+    'Age': [10, 5, 8, 4, 3, 2, 7, 6],
+    'Price': [25, 35, 40, 50, 60, 75, 30, 48]
+}
+
+df = pd.DataFrame(data)
+
+# Input and output
+X = df[['Area', 'Bedrooms', 'Age']]
+y = df['Price']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = LinearRegression()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict test data
+y_pred = model.predict(X_test)
+
+print("Actual Prices:", list(y_test))
+print("Predicted Prices:", y_pred)
+
+# Check model performance
+print("R2 Score:", r2_score(y_test, y_pred))
+
+# Predict new house price
+new_house = pd.DataFrame(
+    [[2200, 3, 5]],
+    columns=['Area', 'Bedrooms', 'Age']
+)
+
+price = model.predict(new_house)
+
+print("Predicted House Price:", price[0])
+
+
+
+
+
+
+
+
+
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+data = pd.read_csv("UniversalBank.csv")
+
+# Remove ID and ZIP Code columns
+data = data.drop(['ID', 'ZIP Code'], axis=1)
+
+# Input and output
+X = data.drop('Personal Loan', axis=1)
+y = data['Personal Loan']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Feature scaling
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Create Linear SVM model
+model = SVC(kernel='linear')
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict output
+y_pred = model.predict(X_test)
+
+# Calculate accuracy
+print("Actual Output:", list(y_test[:10]))
+print("Predicted Output:", y_pred[:10])
+
+print("Accuracy:",
+      accuracy_score(y_test, y_pred) * 100, "%")
+      
