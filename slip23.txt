@@ -1,0 +1,93 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+
+# Load dataset
+data = pd.read_csv("Salary_Positions.csv")
+
+# Input and output
+X = data[['Level']]
+y = data['Salary']
+
+# Simple Linear Regression
+linear = LinearRegression()
+linear.fit(X, y)
+
+linear_pred = linear.predict(X)
+
+# Polynomial Regression
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+model = LinearRegression()
+model.fit(X_poly, y)
+
+poly_pred = model.predict(X_poly)
+
+# Compare accuracy
+print("Linear R2 Score:", r2_score(y, linear_pred))
+print("Polynomial R2 Score:", r2_score(y, poly_pred))
+
+# Predict Level 11 and 12
+new_data = pd.DataFrame({'Level': [11, 12]})
+
+print("Linear Prediction:", linear.predict(new_data))
+
+new_poly = poly.transform(new_data)
+
+print("Polynomial Prediction:", model.predict(new_poly))
+
+# Display graph
+plt.scatter(X, y, color='red', label='Actual Salary')
+
+plt.plot(X, linear_pred, color='blue',
+         label='Linear Regression')
+
+plt.plot(X, poly_pred, color='green',
+         label='Polynomial Regression')
+
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Linear vs Polynomial Regression")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+
+
+import pandas as pd
+import numpy as np
+
+# Create dataset
+data = {
+    'Name': ['Amit', 'Rahul', 'Sneha', 'Priya', 'Raj'],
+    'Age': [20, np.nan, 22, 21, np.nan],
+    'Marks': [80, 75, np.nan, 90, 85]
+}
+
+df = pd.DataFrame(data)
+
+print("Original Dataset:")
+print(df)
+
+# Find null values
+print("\nNull Values:")
+print(df.isnull())
+
+# Count null values
+print("\nTotal Null Values:")
+print(df.isnull().sum())
+
+# Remove null values
+df = df.dropna()
+
+print("\nDataset After Removing Null Values:")
+print(df)
