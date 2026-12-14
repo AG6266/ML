@@ -1,0 +1,102 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+# Create dataset
+data = {
+    'Area': [1000, 1200, 1500, 1800, 2000, 2200, 2500],
+    'Price': [20, 25, 30, 35, 40, 45, 50]
+}
+
+df = pd.DataFrame(data)
+
+# Input and output
+X = df[['Area']]
+y = df['Price']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = LinearRegression()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict test data
+y_pred = model.predict(X_test)
+
+print("Actual Price:", list(y_test))
+print("Predicted Price:", y_pred)
+
+# Predict new house price
+new_house = pd.DataFrame({'Area': [1600]})
+price = model.predict(new_house)
+
+print("Predicted House Price:", price[0])
+
+# Display graph
+plt.scatter(X, y, color='red')
+plt.plot(X, model.predict(X), color='blue')
+
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.title("Simple Linear Regression")
+plt.show()
+
+
+
+
+
+
+
+
+
+import pandas as pd
+
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori
+from mlxtend.frequent_patterns import association_rules
+
+# Create grocery dataset
+transactions = [
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Butter'],
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Eggs'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Bread', 'Butter']
+]
+
+# Convert transactions into table
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+# Apply Apriori algorithm
+frequent_items = apriori(
+    df, min_support=0.25, use_colnames=True
+)
+
+print("Frequent Items:")
+print(frequent_items)
+
+# Generate association rules
+rules = association_rules(
+    frequent_items,
+    metric="confidence",
+    min_threshold=0.5
+)
+
+print("Association Rules:")
+print(rules[['antecedents', 'consequents',
+             'support', 'confidence', 'lift']])
+             
