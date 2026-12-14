@@ -1,0 +1,139 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import AdaBoostClassifier
+from sklearn.ensemble import VotingClassifier
+from sklearn.ensemble import StackingClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+data = pd.read_csv("diabetes.csv")
+
+# Split input and output
+X = data.drop("Outcome", axis=1)
+y = data["Outcome"]
+
+# Split training and testing data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 1. Bagging - Random Forest
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+pred1 = rf.predict(X_test)
+
+# 2. Boosting - AdaBoost
+boost = AdaBoostClassifier(n_estimators=50, random_state=42)
+boost.fit(X_train, y_train)
+pred2 = boost.predict(X_test)
+
+# 3. Voting Classifier
+model1 = LogisticRegression(max_iter=1000)
+model2 = DecisionTreeClassifier(random_state=42)
+model3 = RandomForestClassifier(n_estimators=50, random_state=42)
+
+voting = VotingClassifier(
+    estimators=[
+        ('lr', model1),
+        ('dt', model2),
+        ('rf', model3)
+    ],
+    voting='hard'
+)
+
+voting.fit(X_train, y_train)
+pred3 = voting.predict(X_test)
+
+# 4. Stacking Classifier
+stack = StackingClassifier(
+    estimators=[
+        ('dt', DecisionTreeClassifier(random_state=42)),
+        ('rf', RandomForestClassifier(n_estimators=50, random_state=42))
+    ],
+    final_estimator=LogisticRegression(max_iter=1000)
+)
+
+stack.fit(X_train, y_train)
+pred4 = stack.predict(X_test)
+
+# Compare accuracy
+models = ["Random Forest", "Boosting", "Voting", "Stacking"]
+results = [
+    accuracy_score(y_test, pred1),
+    accuracy_score(y_test, pred2),
+    accuracy_score(y_test, pred3),
+    accuracy_score(y_test, pred4)
+]
+
+for name, acc in zip(models, results):
+    print(name, "Accuracy:", round(acc * 100, 2), "%")
+
+# Display graph
+plt.bar(models, results)
+plt.xlabel("Ensemble Algorithms")
+plt.ylabel("Accuracy")
+plt.title("Ensemble Model Comparison")
+plt.show()
+
+
+
+
+
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+# Create dataset
+data = {
+    'Area': [1000, 1500, 1800, 2000, 2500, 3000],
+    'Bedrooms': [2, 3, 3, 4, 4, 5],
+    'Age': [10, 5, 8, 4, 3, 2],
+    'Price': [25, 35, 40, 50, 60, 75]
+}
+
+df = pd.DataFrame(data)
+
+# Input and output
+X = df[['Area', 'Bedrooms', 'Age']]
+y = df['Price']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = LinearRegression()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict price
+y_pred = model.predict(X_test)
+
+print("Actual Prices:", list(y_test))
+print("Predicted Prices:", y_pred)
+
+# Accuracy
+print("R2 Score:", r2_score(y_test, y_pred))
+
+# Predict new house price
+new_house = pd.DataFrame(
+    [[2200, 3, 5]],
+    columns=['Area', 'Bedrooms', 'Age']
+)
+
+price = model.predict(new_house)
+
+print("Predicted House Price:", price[0])
