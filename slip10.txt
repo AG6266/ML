@@ -1,0 +1,60 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+
+# Load Iris dataset
+iris = load_iris()
+X = iris.data
+
+# Standardize the data
+sc = StandardScaler()
+X_scaled = sc.fit_transform(X)
+
+# Apply PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+# Display transformed data
+print("PCA Transformed Data:")
+print(X_pca)
+
+# Plot PCA result
+plt.scatter(X_pca[:, 0], X_pca[:, 1])
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("PCA on Iris Dataset")
+plt.show()
+
+
+
+
+
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+
+# Load Iris dataset
+iris = load_iris()
+
+# Create DataFrame
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+
+# Convert categorical values into numeric
+df['Species'] = iris.target
+
+# Display dataset
+print(df.head())
+
+# Create Scatter Plot
+plt.scatter(df['sepal length (cm)'],
+            df['sepal width (cm)'],
+            c=df['Species'])
+
+plt.xlabel("Sepal Length")
+plt.ylabel("Sepal Width")
+plt.title("Scatter Plot of Iris Dataset")
+plt.show()
