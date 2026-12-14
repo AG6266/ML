@@ -1,0 +1,86 @@
+Slip 1 aahe he neet kr 🫠
+
+
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Grocery dataset
+data = [
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Butter'],
+    ['Bread', 'Butter', 'Jam']
+]
+
+# Convert data into numeric format
+te = TransactionEncoder()
+te_data = te.fit(data).transform(data)
+
+df = pd.DataFrame(te_data, columns=te.columns_)
+
+# Apply Apriori algorithm
+frequent_items = apriori(
+    df, min_support=0.25, use_colnames=True
+)
+
+# Display frequent items
+print("Frequent Itemsets:")
+print(frequent_items)
+
+# Generate association rules
+rules = association_rules(
+    frequent_items, metric="confidence",
+    min_threshold=0.5
+)
+
+print("Association Rules:")
+print(rules)
+
+
+
+
+
+
+
+
+
+Q2 khali takto baba
+
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import LabelEncoder
+
+# Load Iris dataset
+iris = load_iris()
+
+df = pd.DataFrame(
+    iris.data, columns=iris.feature_names
+)
+
+df['Species'] = iris.target_names[iris.target]
+
+# Convert categorical values into numeric
+le = LabelEncoder()
+df['Species'] = le.fit_transform(df['Species'])
+
+print(df.head())
+
+# Prepare Scatter Plot
+plt.scatter(
+    df['sepal length (cm)'],
+    df['sepal width (cm)'],
+    c=df['Species']
+)
+
+plt.xlabel('Sepal Length')
+plt.ylabel('Sepal Width')
+plt.title('Iris Dataset Scatter Plot')
+
+plt.show()
+
+
