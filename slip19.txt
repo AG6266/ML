@@ -1,0 +1,131 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+
+# Load dataset
+data = pd.read_csv("Salary_Positions.csv")
+
+# Input and output
+X = data[['Level']]
+y = data['Salary']
+
+# Simple Linear Regression
+linear = LinearRegression()
+linear.fit(X, y)
+
+linear_pred = linear.predict(X)
+
+# Polynomial Regression
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+model = LinearRegression()
+model.fit(X_poly, y)
+
+poly_pred = model.predict(X_poly)
+
+# Compare accuracy
+print("Linear Regression R2:",
+      r2_score(y, linear_pred))
+
+print("Polynomial Regression R2:",
+      r2_score(y, poly_pred))
+
+# Predict Level 11 and 12
+new_levels = pd.DataFrame({'Level': [11, 12]})
+
+linear_result = linear.predict(new_levels)
+
+poly_levels = poly.transform(new_levels)
+poly_result = model.predict(poly_levels)
+
+print("Level 11 Linear Salary:", linear_result[0])
+print("Level 12 Linear Salary:", linear_result[1])
+
+print("Level 11 Polynomial Salary:", poly_result[0])
+print("Level 12 Polynomial Salary:", poly_result[1])
+
+# Display graph
+plt.scatter(X, y, color='red', label='Actual Salary')
+
+plt.plot(X, linear_pred, color='blue',
+         label='Linear Regression')
+
+plt.plot(X, poly_pred, color='green',
+         label='Polynomial Regression')
+
+plt.xlabel("Position Level")
+plt.ylabel("Salary")
+plt.title("Linear vs Polynomial Regression")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+
+
+
+
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
+from sklearn.naive_bayes import CategoricalNB
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+data = pd.read_csv("weather.csv")
+
+# Input and output
+X = data[['Outlook', 'Temperature', 'Humidity', 'Wind']]
+y = data['Play']
+
+# Convert categorical input into numbers
+encoder = OrdinalEncoder()
+X = encoder.fit_transform(X)
+
+# Convert output into numbers
+le = LabelEncoder()
+y = le.fit_transform(y)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# Create Naive Bayes model
+model = CategoricalNB()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict output
+y_pred = model.predict(X_test)
+
+print("Actual Output:", y_test)
+print("Predicted Output:", y_pred)
+
+# Calculate accuracy
+print("Accuracy:", accuracy_score(y_test, y_pred) * 100)
+
+# Predict new weather
+new_weather = pd.DataFrame({
+    'Outlook': ['Sunny'],
+    'Temperature': ['Cool'],
+    'Humidity': ['High'],
+    'Wind': ['Strong']
+})
+
+new_encoded = encoder.transform(new_weather)
+
+result = model.predict(new_encoded)
+
+print("Weather Prediction:", le.inverse_transform(result))
+
