@@ -1,0 +1,78 @@
+
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+# Load 20 news groups dataset
+data = fetch_20newsgroups(subset='train')
+
+# Create model
+model = make_pipeline(
+    CountVectorizer(),
+    MultinomialNB()
+)
+
+# Train model
+model.fit(data.data, data.target)
+
+# Test news
+news = ["The computer technology is growing rapidly"]
+
+# Predict category
+prediction = model.predict(news)
+
+print("News Category:",
+      data.target_names[prediction[0]])
+
+
+
+
+
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier
+
+# Dataset
+data = {
+    'Outlook': ['Sunny','Sunny','Overcast','Rain','Rain',
+                'Rain','Overcast','Sunny','Sunny','Rain',
+                'Sunny','Overcast','Overcast','Rain'],
+    'Temperature': ['Hot','Hot','Hot','Mild','Cool','Cool',
+                    'Cool','Mild','Cool','Mild','Mild','Mild',
+                    'Hot','Mild'],
+    'Humidity': ['High','High','High','High','Normal','Normal',
+                 'Normal','High','Normal','Normal','Normal',
+                 'High','Normal','High'],
+    'Wind': ['Weak','Strong','Weak','Weak','Weak','Strong',
+             'Strong','Weak','Weak','Weak','Strong','Strong',
+             'Weak','Strong'],
+    'Play': ['No','No','Yes','Yes','Yes','No','Yes',
+             'No','Yes','Yes','Yes','Yes','Yes','No']
+}
+
+df = pd.DataFrame(data)
+
+# Convert text into numbers
+le = LabelEncoder()
+
+for col in df.columns:
+    df[col] = le.fit_transform(df[col])
+
+# Split input and output
+X = df.drop('Play', axis=1)
+y = df['Play']
+
+# Create Decision Tree
+model = DecisionTreeClassifier(criterion='entropy')
+model.fit(X, y)
+
+# Predict
+result = model.predict([[2, 1, 0, 1]])
+
+if result[0] == 1:
+    print("Play Tennis: Yes")
+else:
+    print("Play Tennis: No")
+    
